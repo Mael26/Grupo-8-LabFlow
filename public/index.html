@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LabFlow — Préstamo Express de Equipos de Laboratorio (&lt;30 s)</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">LF</div>
+      <div>
+        <h1>LabFlow</h1>
+        <p class="subtitle">Préstamo Express de Equipos de Laboratorio vía QR · Grupo 8 (PLAG_M)</p>
+      </div>
+    </div>
+    <div class="health-pill" id="healthBadge">Verificando /health...</div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid" aria-label="Indicadores operativos">
+      <article class="kpi-card">
+        <span class="kpi-label">Disponibles hoy</span>
+        <strong class="kpi-value" id="kpiAvailable">-</strong>
+        <small id="kpiTotal">de - equipos</small>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Préstamos activos</span>
+        <strong class="kpi-value" id="kpiActive">-</strong>
+        <small id="kpiTrafficBreakdown">Al día / Próximos / Vencidos</small>
+      </article>
+      <article class="kpi-card kpi-alert">
+        <span class="kpi-label">Semáforo vencidos</span>
+        <strong class="kpi-value" id="kpiOverdue">-</strong>
+        <small>Seguimiento prioritario</small>
+      </article>
+      <article class="kpi-card kpi-highlight">
+        <span class="kpi-label">Préstamo Express promedio</span>
+        <strong class="kpi-value" id="kpiAvgSeconds">-</strong>
+        <small>Meta Océano Azul: &lt;30 s (antes: 9 min)</small>
+      </article>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Módulos LabFlow">
+      <button class="tab active" data-tab="catalog" role="tab" aria-selected="true">1. Catálogo y QR</button>
+      <button class="tab" data-tab="express" role="tab" aria-selected="false">2. Préstamo Express (&lt;30 s)</button>
+      <button class="tab" data-tab="returns" role="tab" aria-selected="false">3. Devoluciones y Semáforo</button>
+      <button class="tab" data-tab="metrics" role="tab" aria-selected="false">4. Métricas Lean y /health</button>
+    </nav>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <section id="panel-catalog" class="panel active">
+      <div class="panel-header">
+        <div>
+          <h2>Catálogo en Tiempo Real</h2>
+          <p>Consulta disponibilidad antes de ir al laboratorio o genera la etiqueta QR imprimible.</p>
+        </div>
+        <div class="filters">
+          <input type="search" id="searchInput" placeholder="Buscar por código, nombre o lab..." />
+          <select id="statusFilter">
+            <option value="">Todos los estados</option>
+            <option value="DISPONIBLE">Disponible</option>
+            <option value="PRESTADO">Prestado</option>
+            <option value="MANTENIMIENTO">Mantenimiento</option>
+          </select>
+        </div>
+      </div>
+      <div id="equipmentGrid" class="equipment-grid"></div>
+    </section>
+
+    <section id="panel-express" class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Préstamo Express por Código / QR (3 pasos)</h2>
+          <p>Sin papel, sin retención de carné físico y con checklist obligatorio de condición inicial.</p>
+        </div>
+        <div class="timer-badge">Cronómetro: <strong id="expressTimer">0 s</strong></div>
+      </div>
+      <form id="loanForm" class="card-form">
+        <div class="form-grid">
+          <label>
+            1. Código QR del equipo *
+            <input type="text" id="equipmentCode" name="equipmentCode" placeholder="Ej. EQ-OSC-01" required />
+          </label>
+          <label>
+            2. Código estudiantil *
+            <input type="text" id="borrowerCode" name="borrowerCode" placeholder="Ej. ISIS-2026205" required />
+          </label>
+          <label>
+            Nombre completo *
+            <input type="text" id="borrowerName" name="borrowerName" placeholder="Ej. Miguel Ángel Monroy" required />
+          </label>
+          <label>
+            Correo institucional
+            <input type="email" id="borrowerEmail" name="borrowerEmail" placeholder="estudiante@universidad.edu.co" />
+          </label>
+          <label>
+            Duración estimada (horas) *
+            <select id="durationHours" name="durationHours">
+              <option value="2">2 horas (práctica estándar)</option>
+              <option value="4">4 horas (bloque laboratorio)</option>
+              <option value="8">8 horas (jornada completa)</option>
+              <option value="24">24 horas (proyecto autorizado)</option>
+            </select>
+          </label>
+          <label>
+            3. Checklist físico inicial *
+            <select id="checkoutCondition" name="checkoutCondition">
+              <option value="OPTIMO">Óptimo (completo y funcional)</option>
+              <option value="CON_OBSERVACION">Con observación previa</option>
+            </select>
+          </label>
+        </div>
+        <label class="full-width">
+          Observaciones de entrega (obligatorio si sale con observación)
+          <input type="text" id="checkoutNotes" name="checkoutNotes" placeholder="Ej. Sondas verificadas, caja completa" />
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Confirmar Préstamo Express</button>
+          <button type="button" id="resetTimerBtn" class="btn btn-secondary">Reiniciar cronómetro</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="panel-returns" class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Semáforo de Préstamos Activos y Devolución Verificada</h2>
+          <p>Valida estado físico de retorno; un equipo reportado como dañado pasa automáticamente a mantenimiento.</p>
+        </div>
+      </div>
+      <div id="activeLoansList" class="loans-list"></div>
+
+      <h3 class="section-subtitle">Bitácora de Devoluciones Cerradas</h3>
+      <div id="closedLoansList" class="loans-list"></div>
+    </section>
+
+    <section id="panel-metrics" class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Indicadores de Valor, Lean y Observabilidad DevOps</h2>
+          <p>Comparación transparente entre línea base manual, meta esperada y métricas observadas en vivo.</p>
+        </div>
+        <button type="button" id="refreshHealthBtn" class="btn btn-secondary">Probar /health ahora</button>
+      </div>
+      <div class="metrics-two-col">
+        <article class="detail-card">
+          <h3>Valor al Usuario (Esperado vs. Observado)</h3>
+          <ul id="valueMetricsList" class="metric-list"></ul>
+        </article>
+        <article class="detail-card">
+          <h3>Respuesta en Vivo de GET /health</h3>
+          <pre id="healthJson" class="code-box">Cargando...</pre>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="qrDialog" class="modal">
+    <h3 id="qrTitle">Etiqueta QR del Equipo</h3>
+    <div class="qr-frame">
+      <img id="qrImage" alt="Código QR del equipo" />
+    </div>
+    <p class="modal-note">Imprime esta etiqueta adhesiva o usa el código directamente en Préstamo Express.</p>
+    <div class="form-actions">
+      <button type="button" id="qrUseBtn" class="btn btn-primary">Prestar este equipo</button>
+      <button type="button" id="qrCloseBtn" class="btn btn-secondary">Cerrar</button>
+    </div>
+  </dialog>
+
+  <dialog id="returnDialog" class="modal">
+    <h3 id="returnTitle">Registrar Devolución</h3>
+    <form id="returnForm">
+      <input type="hidden" id="returnLoanId" />
+      <label class="full-width">
+        Condición física al recibir *
+        <select id="returnCondition">
+          <option value="OPTIMO">Óptimo — vuelve a DISPONIBLE</option>
+          <option value="CON_OBSERVACION">Con observación — vuelve a DISPONIBLE</option>
+          <option value="DANADO">Dañado — pasa a MANTENIMIENTO automático</option>
+        </select>
+      </label>
+      <label class="full-width">
+        Notas de devolución (obligatorio si hay observación o daño)
+        <input type="text" id="returnNotes" placeholder="Ej. Devuelto completo y sin novedades" />
+      </label>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Confirmar Devolución</button>
+        <button type="button" id="returnCancelBtn" class="btn btn-secondary">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
