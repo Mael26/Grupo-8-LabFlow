@@ -1,0 +1,124 @@
+name: LabFlow CI/CD & DevSecOps Quality Gates
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+
+jobs:
+  ci-test-and-smoke:
+    name: CI — Lint, Pruebas Automatizadas y Smoke Test (/health)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Verificar calidad de código (Lint)
+        run: npm run lint
+
+      - name: Ejecutar pruebas unitarias e integración con cobertura
+        run: npm run test:coverage
+
+      - name: Smoke Test en vivo del servidor y endpoint /health
+        run: |
+          PORT=3099 LABFLOW_DATA_PATH=/tmp/labflow-smoke.json node src/server.js &
+          SERVER_PID=$!
+          sleep 2
+          curl --fail --silent http://127.0.0.1:3099/health | grep '"status":"ok"'
+          curl --fail --silent http://127.0.0.1:3099/api/equipment | grep 'EQ-OSC-01'
+          kill $SERVER_PID
+
+  sast-security-gates:
+    name: SAST — Análisis Estático de Seguridad y Calidad (CodeQL + SonarCloud + Gate Local)
+    runs-on: ubuntu-latest
+    needs: ci-test-and-smoke
+    steps:
+      - name: Checkout completo (fetch-depth 0 para SonarCloud)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Gate SAST local (patrones inseguros y fuga de secretos)
+        run: npm run security:sast
+
+      - name: Inicializar GitHub CodeQL (SAST JavaScript)
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript
+
+      - name: Ejecutar análisis CodeQL
+        uses: github/codeql-action/analyze@v3
+
+      - name: Análisis de calidad y seguridad SonarCloud (si SONAR_TOKEN está configurado)
+        if: ${{ secrets.SONAR_TOKEN != '' }}
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+  sca-dependency-audit:
+    name: SCA — Auditoría de Dependencias (npm audit + OWASP Dependency-Check)
+    runs-on: ubuntu-latest
+    needs: ci-test-and-smoke
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Verificación SCA local y lockfile
+        run: npm run security:sca
+
+      - name: Auditoría npm contra base de vulnerabilidades (NVD / GitHub Advisories)
+        run: npm audit --audit-level=moderate
+
+      - name: Escaneo OWASP Dependency-Check (reporte SARIF/HTML)
+        uses: dependency-check/Dependency-Check_Action@main
+        continue-on-error: true
+        with:
+          project: "labflow-mvp"
+          path: "."
+          format: "HTML"
+          args: >
+            --failOnCVSS 7
+            --out reports
+
+  package-release-artifact:
+    name: CD — Empaquetar Artefacto Versionado (soporte de Rollback)
+    runs-on: ubuntu-latest
+    needs: [ ci-test-and-smoke, sast-security-gates, sca-dependency-audit ]
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Crear paquete versionado y firma SHA-256
+        run: |
+          mkdir -p release
+          tar -czf release/labflow-${GITHUB_SHA::7}.tar.gz src public package.json package-lock.json
+          sha256sum release/labflow-${GITHUB_SHA::7}.tar.gz > release/labflow-${GITHUB_SHA::7}.sha256
+
+      - name: Publicar artefacto de entrega en GitHub Actions
+        uses: actions/upload-artifact@v4
+        with:
+          name: labflow-release-${{ github.sha }}
+          path: release/
+          retention-days: 30

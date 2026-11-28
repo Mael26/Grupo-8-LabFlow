@@ -1,0 +1,25 @@
+# Dependencias y compilados
+node_modules/
+dist/
+build/
+coverage/
+
+# Secretos y configuraciones locales
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Datos de ejecución y logs temporales
+data/runtime-*.json
+data/*.tmp
+logs/
+*.log
+
+# Archivos de sistema e IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

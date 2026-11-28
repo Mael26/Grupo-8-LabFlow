@@ -1,0 +1,23 @@
+{
+  "name": "labflow-mvp",
+  "version": "1.0.0",
+  "description": "LabFlow — Sistema Web de Préstamo Express de Equipos de Laboratorio vía Código QR en <30 s (PLAG_M Grupo 8)",
+  "type": "module",
+  "main": "src/server.js",
+  "author": "Miguel Ángel Monroy Cárdenas",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js",
+    "test:coverage": "node --test --experimental-test-coverage tests/*.test.js",
+    "lint": "node scripts/sast-lint-check.js --mode=lint",
+    "security:sast": "node scripts/sast-lint-check.js --mode=sast",
+    "security:sca": "node scripts/sca-check.js",
+    "verify": "npm run lint && npm run security:sast && npm run security:sca && npm test"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
