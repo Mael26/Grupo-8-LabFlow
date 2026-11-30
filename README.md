@@ -63,3 +63,4 @@ El workflow `.github/workflows/ci-devsecops.yml` ejecuta lint, pruebas con cober
 - **Datos de validación**: la validación con usuarios reales está pendiente. El protocolo y la plantilla de registro están en `docs/09_Protocolo_Validacion_Real.md`.
 - **Uso de IA**: el código, las pruebas y la documentación se construyeron con asistencia de agentes de IA (Claude), gobernados por `AGENTS.md`, `CLAUDE.md` y `ARCHITECTURE.md`, ramas aisladas y compuertas automáticas (`npm run verify`, CodeQL). El autor es responsable de comprender y sustentar cada decisión.
 - **Licencia**: MIT. Sin código de terceros; el codificador QR es una implementación propia del algoritmo público ISO/IEC 18004.
+"# Grupo-8-LabFlow" 
