@@ -84,7 +84,7 @@ jobs:
 
       - name: Análisis de calidad y seguridad SonarCloud (si SONAR_TOKEN está configurado)
         if: ${{ env.SONAR_TOKEN != '' }}
-        uses: SonarSource/sonarqube-scan-action@v5
+        uses: SonarSource/sonarqube-scan-action@v8
 
   sca-dependency-audit:
     name: SCA — Auditoría de Dependencias (npm audit + OWASP Dependency-Check)
