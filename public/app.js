@@ -154,7 +154,7 @@ async function loadLoans() {
 
     card.append(
       head,
-      el('p', 'meta-line', `Estudiante: ${loan.borrowerName} (${loan.borrowerCode}) · Registro en ${loan.checkoutSeconds} s`),
+      el('p', 'meta-line', `Estudiante: ${loan.borrowerName} (${loan.borrowerCode}) · Registro en ${loan.checkoutSeconds ?? '—'} s${loan.isDemoSeed ? ' · DEMO' : ''}`),
       el('p', 'meta-line', `Vence: ${new Date(loan.dueAt).toLocaleString('es-CO')} · Entrega: ${loan.checkoutCondition}`),
       actions,
     );
@@ -190,7 +190,9 @@ async function loadDashboardAndHealth() {
   document.getElementById('kpiTrafficBreakdown').textContent =
     `Al día: ${dash.trafficLight.onTrack} · Próx: ${dash.trafficLight.dueSoon} · Venc: ${dash.trafficLight.overdue}`;
   document.getElementById('kpiOverdue').textContent = String(dash.trafficLight.overdue);
-  document.getElementById('kpiAvgSeconds').textContent = `${dash.valueMetrics.observedAvgCheckoutSeconds} s`;
+  const vm = dash.valueMetrics;
+  const avgText = vm.observedAvgCheckoutSeconds === null ? 'Sin datos' : `${vm.observedAvgCheckoutSeconds} s`;
+  document.getElementById('kpiAvgSeconds').textContent = avgText;
 
   const badge = document.getElementById('healthBadge');
   badge.textContent = `/health: ${health.status.toUpperCase()} · v${health.version} · uptime ${health.uptimeSeconds}s`;
@@ -200,10 +202,15 @@ async function loadDashboardAndHealth() {
 
   const list = document.getElementById('valueMetricsList');
   list.replaceChildren(
-    el('li', '', `Línea base manual (papel/Excel + carné): ${dash.valueMetrics.baselineManualSeconds} s (~9 min).`),
-    el('li', '', `Meta esperada Océano Azul: <= ${dash.valueMetrics.targetExpressSeconds} s por préstamo.`),
-    el('li', '', `Promedio observado en LabFlow: ${dash.valueMetrics.observedAvgCheckoutSeconds} s por préstamo.`),
-    el('li', '', `Tasa observada de devolución a tiempo: ${dash.valueMetrics.onTimeReturnRatePct} % (${dash.valueMetrics.closedLoansCount} cierres).`),
+    el('li', '', `Línea base manual (papel/Excel + carné): ~${vm.baselineManualSeconds} s — ESTIMACIÓN sin cronometrar, pendiente de medir.`),
+    el('li', '', `Meta esperada: <= ${vm.targetExpressSeconds} s por préstamo.`),
+    el('li', '', vm.observedAvgCheckoutSeconds === null
+      ? 'Promedio medido en LabFlow: aún sin préstamos cronometrados en esta instancia.'
+      : `Promedio medido en LabFlow: ${vm.observedAvgCheckoutSeconds} s (${vm.measuredLoansCount} préstamos cronometrados).`),
+    el('li', '', vm.onTimeReturnRatePct === null
+      ? 'Devolución a tiempo: aún sin cierres reales.'
+      : `Devolución a tiempo: ${vm.onTimeReturnRatePct} % (${vm.closedLoansCount} cierres reales).`),
+    el('li', '', `Préstamos de demostración excluidos de estas métricas: ${vm.excludedDemoLoansCount}.`),
   );
 }
 
