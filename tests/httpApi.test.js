@@ -127,7 +127,9 @@ describe('LabFlow HTTP API — Pruebas de Integración E2E y Smoke Test', () => 
     const dashRes = await invokeHttp(handler, 'GET', '/api/dashboard');
     assert.equal(dashRes.status, 200);
     const dash = dashRes.json();
-    assert.ok(dash.valueMetrics.observedAvgCheckoutSeconds < 30);
+    // Solo cuentan préstamos reales cronometrados: el duplicado rechazado (409) y la semilla no suman.
+    assert.equal(dash.valueMetrics.measuredLoansCount, 1);
+    assert.equal(dash.valueMetrics.observedAvgCheckoutSeconds, 16);
   });
 
   it('sirve la interfaz web principal y bloquea intentos de path traversal', async () => {

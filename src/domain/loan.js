@@ -14,10 +14,14 @@ export function createLoanRecord(input, equipment, nowDate) {
   const durationHours = Number(input?.durationHours ?? 2);
   const checkoutCondition = String(input?.checkoutCondition ?? 'OPTIMO').trim().toUpperCase();
   const checkoutNotes = String(input?.checkoutNotes ?? '').trim().slice(0, 200);
-  const rawCheckoutSeconds = Number(input?.checkoutSeconds ?? 18);
+  // Tiempo medido por el cronómetro de la interfaz. Si el cliente no lo envía, queda null (no medido):
+  // nunca se inventa un valor por defecto que luego contamine el promedio observado.
+  const rawCheckoutSeconds = input?.checkoutSeconds === undefined || input?.checkoutSeconds === null
+    ? Number.NaN
+    : Number(input.checkoutSeconds);
   const checkoutSeconds = Number.isFinite(rawCheckoutSeconds)
-    ? Math.max(3, Math.min(600, Math.round(rawCheckoutSeconds)))
-    : 18;
+    ? Math.max(1, Math.min(600, Math.round(rawCheckoutSeconds)))
+    : null;
 
   if (borrowerName.length < 3 || borrowerName.length > 80) {
     throw new ValidationError('El nombre del estudiante es obligatorio (3 a 80 caracteres).');

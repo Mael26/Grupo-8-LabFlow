@@ -101,13 +101,32 @@ describe('LabFlowService — Reglas de Dominio y Casos de Uso', () => {
     assert.equal(eq.status, 'MANTENIMIENTO');
   });
 
+  it('no inventa tiempos: un préstamo sin cronómetro queda como no medido y no altera el promedio', () => {
+    const { service } = createFixture();
+    const loan = service.createExpressLoan({
+      equipmentCode: 'EQ-ESP-09',
+      borrowerName: 'Usuario Sin Cronometro',
+      borrowerCode: 'ISIS-2026777',
+      durationHours: 2,
+      checkoutCondition: 'OPTIMO',
+    });
+    assert.equal(loan.checkoutSeconds, null);
+    const summary = service.getDashboardSummary();
+    assert.equal(summary.valueMetrics.measuredLoansCount, 0);
+    assert.equal(summary.valueMetrics.observedAvgCheckoutSeconds, null);
+  });
+
   it('calcula correctamente el semáforo operativo (AL_DIA, PROXIMO_A_VENCER, VENCIDO) y /health', () => {
     const { service } = createFixture();
     const summary = service.getDashboardSummary();
     assert.equal(summary.trafficLight.activeTotal, 2);
     assert.equal(summary.trafficLight.dueSoon, 1);
     assert.equal(summary.trafficLight.overdue, 1);
-    assert.ok(summary.valueMetrics.observedAvgCheckoutSeconds < 30);
+    // Los préstamos semilla son de demostración: no deben producir un "promedio observado".
+    assert.equal(summary.valueMetrics.observedAvgCheckoutSeconds, null);
+    assert.equal(summary.valueMetrics.measuredLoansCount, 0);
+    assert.equal(summary.valueMetrics.excludedDemoLoansCount, 3);
+    assert.equal(summary.valueMetrics.baselineIsEstimate, true);
 
     const health = service.getHealthStatus();
     assert.equal(health.status, 'ok');

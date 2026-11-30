@@ -160,13 +160,15 @@ export class LabFlowService {
     }));
 
     const activeLoans = loansWithSla.filter((l) => !l.returnedAt);
-    const closedLoans = loansWithSla.filter((l) => Boolean(l.returnedAt));
-    const avgCheckoutSeconds =
-      db.loans.length > 0
-        ? Math.round(db.loans.reduce((sum, l) => sum + (l.checkoutSeconds || 18), 0) / db.loans.length)
-        : 0;
+    // Las métricas de valor excluyen los préstamos semilla de demostración (isDemoSeed).
+    const realLoans = loansWithSla.filter((l) => !l.isDemoSeed);
+    const measuredLoans = realLoans.filter((l) => Number.isFinite(l.checkoutSeconds));
+    const closedLoans = realLoans.filter((l) => Boolean(l.returnedAt));
+    const avgCheckoutSeconds = measuredLoans.length > 0
+      ? Math.round(measuredLoans.reduce((sum, l) => sum + l.checkoutSeconds, 0) / measuredLoans.length)
+      : null;
     const onTimeCount = closedLoans.filter((l) => l.returnedOnTime).length;
-    const onTimeRatePct = closedLoans.length > 0 ? Math.round((onTimeCount / closedLoans.length) * 100) : 100;
+    const onTimeRatePct = closedLoans.length > 0 ? Math.round((onTimeCount / closedLoans.length) * 100) : null;
 
     return {
       equipment: {
@@ -183,8 +185,11 @@ export class LabFlowService {
       },
       valueMetrics: {
         baselineManualSeconds: 540,
+        baselineIsEstimate: true,
         targetExpressSeconds: 30,
         observedAvgCheckoutSeconds: avgCheckoutSeconds,
+        measuredLoansCount: measuredLoans.length,
+        excludedDemoLoansCount: loansWithSla.length - realLoans.length,
         closedLoansCount: closedLoans.length,
         onTimeReturnRatePct: onTimeRatePct,
       },
