@@ -211,6 +211,16 @@ async function refreshAll() {
   await Promise.all([loadCatalog(), loadLoans(), loadDashboardAndHealth()]);
 }
 
+// Al escanear la etiqueta QR se abre /?equipo=<código>: se precarga el Préstamo Express de ese equipo.
+function applyQrDeepLink() {
+  const code = new URLSearchParams(window.location.search).get('equipo');
+  if (code && /^[A-Za-z0-9-]{4,24}$/.test(code)) {
+    document.getElementById('equipmentCode').value = code.toUpperCase();
+    switchTab('express');
+    showToast(`Equipo ${code.toUpperCase()} cargado desde su código QR.`);
+  }
+}
+
 function wireEvents() {
   document.querySelectorAll('.tab').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -290,4 +300,5 @@ function wireEvents() {
 }
 
 wireEvents();
+applyQrDeepLink();
 refreshAll().catch((err) => showToast(err.message, true));
