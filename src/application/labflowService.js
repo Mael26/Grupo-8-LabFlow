@@ -54,14 +54,14 @@ export class LabFlowService {
     return record;
   }
 
-  getEquipmentQrSvg(rawCode) {
+  getEquipmentQrSvg(rawCode, { baseUrl = '' } = {}) {
     const code = normalizeEquipmentCode(rawCode);
     const db = this.repository.read();
     const equipment = db.equipment.find((item) => item.code === code);
     if (!equipment) {
       throw new NotFoundError(`No se encontró el equipo con código ${code}.`);
     }
-    return generateEquipmentQrSvg(equipment);
+    return generateEquipmentQrSvg(equipment, { baseUrl });
   }
 
   listLoans({ activeOnly = false } = {}) {
