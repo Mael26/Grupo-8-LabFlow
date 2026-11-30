@@ -24,7 +24,7 @@
 | `GET /health` | Comprobación operativa de salud (versión, uptime, almacenamiento, contadores) | `200`, `503` |
 | `GET /api/equipment` | Catálogo en tiempo real filtrable por `?q=`, `?category=`, `?status=` | `200` |
 | `POST /api/equipment` | Alta de nuevo equipo con código único normalizado | `201`, `400`, `409` |
-| `GET /api/equipment/:code/qr` | Generación nativa de etiqueta QR en formato SVG imprimible | `200`, `404` |
+| `GET /api/equipment/:code/qr` | Etiqueta SVG imprimible con QR estándar ISO/IEC 18004 nivel M (`src/domain/qrEncoder.js`) que codifica `http://<host>/?equipo=<código>` | `200`, `404` |
 | `GET /api/loans` | Listado de préstamos (`?active=true` para activos con semáforo SLA) | `200` |
 | `POST /api/loans` | Préstamo Express `<30 s` con checklist físico inicial y bloqueo atómico | `201`, `400`, `404`, `409` |
 | `POST /api/loans/:id/return` | Devolución verificada con estado físico (`OPTIMO`, `CON_OBSERVACION`, `DANADO`) | `200`, `400`, `404`, `409` |
