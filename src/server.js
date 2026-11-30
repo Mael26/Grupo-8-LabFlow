@@ -10,7 +10,7 @@ const rootDir = resolve(__dirname, '..');
 
 const PORT = Number(process.env.PORT || 3080);
 const HOST = process.env.HOST || '127.0.0.1';
-const APP_VERSION = process.env.APP_VERSION || '1.0.0';
+const APP_VERSION = process.env.APP_VERSION || '1.1.0';
 const LOG_LEVEL = process.env.LOG_LEVEL || 'info';
 const DATA_PATH = resolve(rootDir, process.env.LABFLOW_DATA_PATH || './data/labflow-db.json');
 const PUBLIC_DIR = resolve(rootDir, './public');
