@@ -12,8 +12,8 @@ coverage/
 *.key
 
 # Datos de ejecución y logs temporales
-data/runtime-*.json
-data/*.tmp
+# Base de datos JSON de ejecución local (se regenera con datos de demostración al iniciar)
+data/
 logs/
 *.log
 
