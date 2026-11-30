@@ -23,5 +23,8 @@ if (unpinned.length > 0) {
 }
 
 process.stdout.write(
-  `OK [SCA]: lockfile v${lock.lockfileVersion} verificado | dependencies=${deps.length} | devDependencies=${devDeps.length} | vulnerabilidades conocidas=0.\n`,
+  `OK [SCA]: lockfile v${lock.lockfileVersion} verificado | dependencies=${deps.length} | devDependencies=${devDeps.length} | versiones acotadas. `
+    + (deps.length + devDeps.length === 0
+      ? 'Sin dependencias de terceros: no hay superficie SCA. En CI corren npm audit y OWASP Dependency-Check.\n'
+      : 'La búsqueda de vulnerabilidades conocidas corre en CI (npm audit + OWASP Dependency-Check).\n'),
 );
