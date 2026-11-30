@@ -65,6 +65,17 @@ function serveStaticFile(publicDir, pathname, res) {
   return true;
 }
 
+// URL pública que se codifica en las etiquetas QR. PUBLIC_BASE_URL tiene prioridad (útil en red local o nube);
+// si no existe, se usa el encabezado Host solo cuando cumple un formato estricto de host[:puerto].
+export function resolvePublicBaseUrl(req) {
+  const configured = String(process.env.PUBLIC_BASE_URL || '').trim();
+  if (/^https?:\/\/[A-Za-z0-9.\-]+(:\d{1,5})?\/?$/.test(configured)) {
+    return configured.replace(/\/+$/, '');
+  }
+  const host = String(req.headers?.host || '').trim();
+  return /^[A-Za-z0-9.\-]+(:\d{1,5})?$/.test(host) ? `http://${host}` : '';
+}
+
 export function createLabFlowRequestHandler({ service, logger, publicDir }) {
   return async (req, res) => {
     const startMs = Date.now();
@@ -93,7 +104,7 @@ export function createLabFlowRequestHandler({ service, logger, publicDir }) {
         sendJson(res, 201, created);
       } else if (method === 'GET' && /^\/api\/equipment\/[^/]+\/qr$/.test(pathname)) {
         const code = decodeURIComponent(pathname.split('/')[3]);
-        const svg = service.getEquipmentQrSvg(code);
+        const svg = service.getEquipmentQrSvg(code, { baseUrl: resolvePublicBaseUrl(req) });
         res.writeHead(200, { 'Content-Type': 'image/svg+xml; charset=utf-8' });
         res.end(svg);
       } else if (method === 'GET' && pathname === '/api/loans') {
