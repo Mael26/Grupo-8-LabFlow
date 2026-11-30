@@ -1,6 +1,8 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
+// Datos de DEMOSTRACIÓN para que la interfaz arranque con ejemplos. Los préstamos semilla se marcan con
+// isDemoSeed=true y NO cuentan en las métricas de valor (no son mediciones de usuarios reales).
 export function buildInitialSeed(now = new Date()) {
   const iso = (offsetMinutes) => new Date(now.getTime() + offsetMinutes * 60 * 1000).toISOString();
 
@@ -18,9 +20,10 @@ export function buildInitialSeed(now = new Date()) {
     loans: [
       {
         id: 'LN-DEMO0001',
+        isDemoSeed: true,
         equipmentCode: 'EQ-ARD-04',
         equipmentName: 'Kit Arduino Mega 2560 + 24 Sensores',
-        borrowerName: 'Laura Valentina Pérez',
+        borrowerName: 'Laura Valentina Pérez (demo)',
         borrowerCode: 'ISIS-2026101',
         borrowerEmail: 'laura.perez@universidad.edu.co',
         checkoutCondition: 'OPTIMO',
@@ -35,9 +38,10 @@ export function buildInitialSeed(now = new Date()) {
       },
       {
         id: 'LN-DEMO0002',
+        isDemoSeed: true,
         equipmentCode: 'EQ-MUL-07',
         equipmentName: 'Multímetro Digital Fluke 117 True-RMS',
-        borrowerName: 'Camilo Andrés Rojas',
+        borrowerName: 'Camilo Andrés Rojas (demo)',
         borrowerCode: 'ISIS-2026142',
         borrowerEmail: 'camilo.rojas@universidad.edu.co',
         checkoutCondition: 'CON_OBSERVACION',
@@ -52,9 +56,10 @@ export function buildInitialSeed(now = new Date()) {
       },
       {
         id: 'LN-DEMO0003',
+        isDemoSeed: true,
         equipmentCode: 'EQ-OSC-01',
         equipmentName: 'Osciloscopio Digital Tektronix TBS1052C',
-        borrowerName: 'Sofía Morales Díaz',
+        borrowerName: 'Sofía Morales Díaz (demo)',
         borrowerCode: 'ISIS-2026088',
         borrowerEmail: 'sofia.morales@universidad.edu.co',
         checkoutCondition: 'OPTIMO',
