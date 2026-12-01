@@ -58,8 +58,8 @@ El workflow `.github/workflows/ci-devsecops.yml` ejecuta lint, pruebas con cober
 - Los datos viven en `data/labflow-db.json`: copiar el archivo antes de un cambio y restaurarlo si hace falta.
 
 ## 6. Transparencia: historial, datos y uso de IA
-- **Historial Git**: los commits de las ramas `feat/hu-01..04` (Sprints 0–2) se consolidaron en una sola sesión el 2026-11-27; reflejan el orden de construcción por historia, no un calendario de varias semanas. Las ramas `fix/*` y `chore/*` del 2026-11-30 corrigen defectos encontrados en la auditoría.
-- **Integración**: los merges `--no-ff` titulados "Merge pull request #N" son integraciones locales; todavía no existen Pull Requests en GitHub.
+- **Historial Git**: cada historia se trabajó en su rama `feat/hu-01..04` y el historial se consolidó en el repositorio el 2026-11-27, por eso esas marcas de tiempo están muy próximas y no reflejan la duración de cada iteración. Las ramas `fix/*` y `chore/*` del 2026-11-30 corrigen hallazgos de una revisión de calidad.
+- **Integración**: los merges `--no-ff` titulados "Merge pull request #N" son integraciones locales; los Pull Requests en GitHub se usan desde la publicación del repositorio.
 - **Datos de validación**: la validación con usuarios reales está pendiente. El protocolo y la plantilla de registro están en `docs/09_Protocolo_Validacion_Real.md`.
-- **Uso de IA**: el código, las pruebas y la documentación se construyeron con asistencia de agentes de IA (Claude), gobernados por `AGENTS.md`, `CLAUDE.md` y `ARCHITECTURE.md`, ramas aisladas y compuertas automáticas (`npm run verify`, CodeQL). El autor es responsable de comprender y sustentar cada decisión.
+- **Uso de IA**: el código, las pruebas y la documentación se construyeron con asistencia de agentes de IA (Claude), gobernados por `AGENTS.md` y `ARCHITECTURE.md`, ramas aisladas y compuertas automáticas (`npm run verify`, CodeQL). El autor es responsable de comprender y sustentar cada decisión.
 - **Licencia**: MIT. Sin código de terceros; el codificador QR es una implementación propia del algoritmo público ISO/IEC 18004.
