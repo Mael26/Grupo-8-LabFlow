@@ -17,6 +17,9 @@ data/
 logs/
 *.log
 
+# Configuración local del asistente de IA (no se publica)
+CLAUDE.md
+
 # Archivos de sistema e IDE
 .DS_Store
 Thumbs.db
